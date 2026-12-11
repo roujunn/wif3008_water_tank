@@ -1,0 +1,29 @@
+Run by Rou Jun, 11 Dec 2026, Wokwi ESP32-C3
+
+1st time:
+Calibrated: 2577 loop rounds per ms
+C_MEASURE,PumpCtrl,max_ms=0.020,avg_ms=0.019,samples=20
+C_MEASURE,Link,max_ms=0.082,avg_ms=0.049,samples=20
+C_MEASURE,Sensor,max_ms=1.516,avg_ms=1.137,samples=20
+C_MEASURE,Telemetry,max_ms=2.174,avg_ms=2.145,samples=20
+C_MEASURE,Analytics,max_ms=29.995,avg_ms=29.994,samples=20
+Started. Tick rate = 1000 Hz (1 tick = 1 ms)
+
+
+2nd time: 
+Calibrated: 2577 loop rounds per ms
+C_MEASURE,PumpCtrl,max_ms=0.020,avg_ms=0.019,samples=20
+C_MEASURE,Link,max_ms=0.082,avg_ms=0.049,samples=20
+C_MEASURE,Sensor,max_ms=1.516,avg_ms=1.137,samples=20
+C_MEASURE,Telemetry,max_ms=2.174,avg_ms=2.145,samples=20
+C_MEASURE,Analytics,max_ms=29.995,avg_ms=29.994,samples=20
+Started. Tick rate = 1000 Hz (1 tick = 1 ms)
+
+3rd time:
+Calibrated: 2577 loop rounds per ms
+C_MEASURE,PumpCtrl,max_ms=0.020,avg_ms=0.019,samples=20
+C_MEASURE,Link,max_ms=0.082,avg_ms=0.049,samples=20
+C_MEASURE,Sensor,max_ms=1.516,avg_ms=1.137,samples=20
+C_MEASURE,Telemetry,max_ms=2.174,avg_ms=2.145,samples=20
+C_MEASURE,Analytics,max_ms=29.995,avg_ms=29.994,samples=20
+Started. Tick rate = 1000 Hz (1 tick = 1 ms)
