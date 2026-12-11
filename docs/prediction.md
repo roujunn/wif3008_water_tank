@@ -35,7 +35,7 @@ The expected timeline below uses the **average** C. The **maximum** C gives the 
 
 **Prediction:** Analytics job 0 finishes at about **34.5 ms**, with a response time of 34.5 ms against a deadline of 200 ms. It **meets** the deadline with about 165 ms of slack.
 
-* **Range:** 34.3 ms with the burnCPU estimates (this matches the group draft), up to 35.3 ms with the measured maxima.
+* **Range:** 34.3 ms with the burnCPU estimates, up to 35.3 ms with the measured maxima.
 * **Preemption:** Analytics is preempted twice. Link and then PumpCtrl preempt it at 13.0 ms, and LevelSensor job 1 preempts it at 20.0 ms. Telemetry is also preempted briefly by Link at 3.28 ms, because its `xQueueSend` wakes a higher-priority task.
 * **Blocking:** none of the measured jobs waits on a shared resource.
   * The sketch has no mutex or semaphore.
@@ -83,7 +83,7 @@ over the higher-priority tasks. Link and PumpCtrl count as one sporadic job per 
 * If a STATUS message has just started transmitting, the alarm also waits for that message (up to 10 ms plus 0.10 ms of CPU), giving at most **21.7 ms**.
 * Both bounds meet the 50 ms deadline.
 
-With synchronous release, that busy-link case does not occur in the scripted run. Alarms are sent at 1.1, 21.1, 41.1, 61.1 and 81.1 ms within each 100 ms frame, and STATUS occupies the link only from 3.3 to 13.0 ms of the frame. The draft gave 11.2 ms and 21.2 ms; both are confirmed to within 0.5 ms.
+With synchronous release, that busy-link case does not occur in the scripted run. Alarms are sent at 1.1, 21.1, 41.1, 61.1 and 81.1 ms within each 100 ms frame, and STATUS occupies the link only from 3.3 to 13.0 ms of the frame.
 
 ## 6. Stress prediction (`SENSOR_COMPUTE_MS = 17`, everything else unchanged)
 
@@ -105,8 +105,6 @@ With synchronous release, that busy-link case does not occur in the scripted run
 * **Watchdog:** the IDLE task never runs. If the Arduino-ESP32 task watchdog checks the idle task (default timeout 5 s), expect `task_wdt` warnings from about t = 5 s. Record them in the report if they appear.
 
 **Conclusion:** fixed priorities protect the safety path (LevelSensor → Link → PumpCtrl), while the non-critical, lowest-priority Analytics task absorbs the overload.
-
-The draft said Analytics completes "about 26 of 30 ms" by 200 ms. The refined figure is 24.2 ms: the draft did not subtract the Link and PumpCtrl preemptions or the ADC time. The conclusion (job 0 misses) is the same.
 
 ## 7. Assumptions
 
