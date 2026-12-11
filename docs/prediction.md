@@ -58,7 +58,7 @@ over the higher-priority tasks. Link and PumpCtrl count as one sporadic job per 
 | measured max | 30.0 → 30.0 + 2·1.52 + 1·(2.17 + 0.10) = 35.3 (converged) | **35.3** |
 
 * **Utilisation, normal test:** 1.14/20 + 2.15/100 + 30/200 = 0.228 (22.8 %). This is below the Liu & Layland bound of 3(2^(1/3) − 1) = 0.780 for three periodic tasks, so the set is schedulable with these rate-monotonic priorities.
-* **Model check:** a small fixed-priority scheduling model, [`analysis/sched_model.py`](../analysis/sched_model.py), reproduces this table: 34.3 ms with the estimates and 34.48 ms with the measured averages.
+
 
 ## 5. Further predictions for the 30 s normal test (for Part 2 to compare)
 
