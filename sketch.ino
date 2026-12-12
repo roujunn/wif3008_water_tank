@@ -15,7 +15,7 @@
 // =====================================================================
 
 // ---- Part 2: normal vs stress (change ONE value only: SENSOR_COMPUTE_MS) ----
-#define SENSOR_COMPUTE_MS     17    // normal = 1 ms, stress = 17 ms
+#define SENSOR_COMPUTE_MS     1    // normal = 1 ms, stress = 17 ms
 #define TELEMETRY_COMPUTE_MS  2     // keep fixed
 #define ANALYTICS_COMPUTE_MS  30    // keep fixed
 
