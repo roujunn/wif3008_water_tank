@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "author": "WIF3008 Water Tank",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-c3-devkitm-1", "id": "esp", "top": 38.1, "left": 25.02, "attrs": {} },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "level",
+      "top": -148.6,
+      "left": -58.6,
+      "attrs": { "travelLength": "30" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 140,
+      "left": -130,
+      "attrs": { "value": "220" }
+    },
+    { "type": "wokwi-led", "id": "pump", "top": 60, "left": -190, "attrs": { "color": "red" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "level:VCC", "esp:3V3.1", "red", [] ],
+    [ "level:SIG", "esp:1", "green", [] ],
+    [ "level:GND", "esp:GND.1", "black", [] ],
+    [ "esp:6", "r1:2", "orange", [] ],
+    [ "r1:1", "pump:A", "orange", [] ],
+    [ "pump:C", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}
