@@ -15,7 +15,7 @@
 // =====================================================================
 
 // ---- Part 2: normal vs stress (change ONE value only: SENSOR_COMPUTE_MS) ----
-#define SENSOR_COMPUTE_MS     1     // normal = 1 ms, stress = 17 ms
+#define SENSOR_COMPUTE_MS     17    // normal = 1 ms, stress = 17 ms
 #define TELEMETRY_COMPUTE_MS  2     // keep fixed
 #define ANALYTICS_COMPUTE_MS  30    // keep fixed
 
@@ -69,6 +69,11 @@ struct Msg {
 QueueHandle_t linkQueue;   // sender  -> link   (Part 3: split into urgent/routine)
 QueueHandle_t pumpQueue;   // link    -> receiver   [LOCKED]
 volatile uint32_t nextMsgId = 1;
+
+// [LOCKED] Common start: all periodic tasks are first released together at
+// startTick + START_DELAY_MS, so the prediction's t = 0 case is reproducible.
+#define START_DELAY_MS 10
+TickType_t startTick = 0;
 
 // [LOCKED] CPU load that uses real CPU TIME (vTaskDelay would BLOCK instead).
 // It runs a fixed number of loop rounds, calibrated at startup, so if the task is
@@ -127,17 +132,19 @@ void pumpJob()      { digitalWrite(PUMP_PIN, LOW); digitalWrite(PUMP_PIN, HIGH);
 //  Part 3 may change ONLY the marked xQueueSend line (which queue it sends to).
 // =====================================================================
 void sensorTask(void *pv) {
-  TickType_t lastWake = xTaskGetTickCount();
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(START_DELAY_MS));   // common first release (t = 0)
   bool pumpOn = true;
   for (;;) {
+    int64_t sampleUs = esp_timer_get_time();    // event time = moment the level is sampled
     int level = analogRead(LEVEL_PIN);
     burnCPU(SENSOR_COMPUTE_MS);                 // filtering / processing
     if (pumpOn && level >= HIGH_THRESHOLD) {
-      Msg m = { nextMsgId++, true, CMD_PUMP_OFF, esp_timer_get_time(), level };
+      Msg m = { nextMsgId++, true, CMD_PUMP_OFF, sampleUs, level };
       xQueueSend(linkQueue, &m, 0);             // [PART 3 ZONE] -> urgentQueue
       pumpOn = false;
     } else if (!pumpOn && level <= LOW_THRESHOLD) {
-      Msg m = { nextMsgId++, false, CMD_PUMP_ON, esp_timer_get_time(), level };
+      Msg m = { nextMsgId++, false, CMD_PUMP_ON, sampleUs, level };
       xQueueSend(linkQueue, &m, 0);             // [PART 3 ZONE] -> routineQueue
       pumpOn = true;
     }
@@ -150,7 +157,8 @@ void sensorTask(void *pv) {
 //  Part 3 may change ONLY the marked xQueueSend line.
 // =====================================================================
 void telemetryTask(void *pv) {
-  TickType_t lastWake = xTaskGetTickCount();
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(START_DELAY_MS));   // common first release (t = 0)
   for (;;) {
     burnCPU(TELEMETRY_COMPUTE_MS);              // format status message
     Msg m = { nextMsgId++, false, CMD_STATUS, esp_timer_get_time(), analogRead(LEVEL_PIN) };
@@ -163,7 +171,8 @@ void telemetryTask(void *pv) {
 //  [LOCKED] Periodic task: analytics (CPU load)
 // =====================================================================
 void analyticsTask(void *pv) {
-  TickType_t lastWake = xTaskGetTickCount();
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(START_DELAY_MS));   // common first release (t = 0)
   for (;;) {
     burnCPU(ANALYTICS_COMPUTE_MS);              // e.g. trend / filter calculation
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(ANALYTICS_PERIOD_MS));
@@ -238,7 +247,8 @@ void setup() {
   linkQueue = xQueueCreate(16, sizeof(Msg));
   pumpQueue = xQueueCreate(16, sizeof(Msg));   // [LOCKED]
 
-  // [LOCKED] task creation
+  // [LOCKED] task creation (startTick taken just before, see START_DELAY_MS)
+  startTick = xTaskGetTickCount();
   //          function       name         stack  param  priority        handle
   xTaskCreate(pumpTask,      "PumpCtrl",  4096,  NULL,  PRIO_PUMP,      NULL);
   xTaskCreate(linkTask,      "Link",      4096,  NULL,  PRIO_LINK,      NULL);
