@@ -22,7 +22,7 @@ Wokwi: https://wokwi.com/projects/483177406186050561
 - SENSOR_COMPUTE_MS = 1 ms (normal)
 - START_DELAY_MS = 10 ms (common start for all periodic tasks)
 - Event time = moment the sensor samples the level
-- Urgent deadline = 50 ms
+- Urgent deadline = 20 ms
 - Tick rate = 1000 Hz (1 tick = 1 ms)
 - Workload: (to be added)
 
