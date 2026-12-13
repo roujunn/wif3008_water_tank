@@ -25,7 +25,7 @@
 // ---- Part 3: message policy and workload (added by Part 3) ----
 #define FIFO          0
 #define URGENT_FIRST  1
-#define POLICY        URGENT_FIRST    // FIFO or URGENT_FIRST
+#define POLICY        URGENT_FIRST   // FIFO or URGENT_FIRST
 // #define TEST_MODE   PART2_RUN       // PART2_RUN or PART3_WORKLOAD_A / PART3_WORKLOAD_B
 
 // =====================================================================
@@ -204,8 +204,7 @@ bool pickNext(Msg &out) {
   if (hasU) return xQueueReceive(urgentQueue,  &out, 0) == pdTRUE;
   if (hasR) return xQueueReceive(routineQueue, &out, 0) == pdTRUE;
 #else  // FIFO
-  if (hasU && (!hasR || u.eventTimeUs < r.eventTimeUs ||
-              (u.eventTimeUs == r.eventTimeUs && u.id < r.id)))
+  if (hasU && (!hasR || u.id < r.id))
     return xQueueReceive(urgentQueue, &out, 0) == pdTRUE;
   if (hasR) return xQueueReceive(routineQueue, &out, 0) == pdTRUE;
 #endif
