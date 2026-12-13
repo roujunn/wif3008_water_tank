@@ -25,7 +25,7 @@
 // ---- Part 3: message policy and workload (added by Part 3) ----
 #define FIFO          0
 #define URGENT_FIRST  1
-#define POLICY        URGENT_FIRST   // FIFO or URGENT_FIRST
+#define POLICY        URGENT_FIRST    // FIFO or URGENT_FIRST
 // #define TEST_MODE   PART2_RUN       // PART2_RUN or PART3_WORKLOAD_A / PART3_WORKLOAD_B
 
 // =====================================================================
@@ -79,6 +79,11 @@ void sendToLink(const Msg &m) {
   QueueHandle_t q = m.urgent ? urgentQueue : routineQueue;
   if (xQueueSend(q, &m, 0) == pdTRUE) xSemaphoreGive(msgCount);
 }
+
+// [LOCKED] Common start: all periodic tasks are first released together at
+// startTick + START_DELAY_MS, so the prediction's t = 0 case is reproducible.
+#define START_DELAY_MS 10
+TickType_t startTick = 0;
 
 // [LOCKED] CPU load that uses real CPU TIME (vTaskDelay would BLOCK instead).
 // It runs a fixed number of loop rounds, calibrated at startup, so if the task is
@@ -137,17 +142,19 @@ void pumpJob()      { digitalWrite(PUMP_PIN, LOW); digitalWrite(PUMP_PIN, HIGH);
 //  Part 3 may change ONLY the marked xQueueSend line (which queue it sends to).
 // =====================================================================
 void sensorTask(void *pv) {
-  TickType_t lastWake = xTaskGetTickCount();
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(START_DELAY_MS));   // common first release (t = 0)
   bool pumpOn = true;
   for (;;) {
+    int64_t sampleUs = esp_timer_get_time();    // event time = moment the level is sampled
     int level = analogRead(LEVEL_PIN);
     burnCPU(SENSOR_COMPUTE_MS);                 // filtering / processing
     if (pumpOn && level >= HIGH_THRESHOLD) {
-      Msg m = { nextMsgId++, true, CMD_PUMP_OFF, esp_timer_get_time(), level };
+      Msg m = { nextMsgId++, true, CMD_PUMP_OFF, sampleUs, level };
       sendToLink(m);                            // [PART 3 ZONE] -> urgentQueue
       pumpOn = false;
     } else if (!pumpOn && level <= LOW_THRESHOLD) {
-      Msg m = { nextMsgId++, false, CMD_PUMP_ON, esp_timer_get_time(), level };
+      Msg m = { nextMsgId++, false, CMD_PUMP_ON, sampleUs, level };
       sendToLink(m);                            // [PART 3 ZONE] -> routineQueue
       pumpOn = true;
     }
@@ -160,7 +167,8 @@ void sensorTask(void *pv) {
 //  Part 3 may change ONLY the marked xQueueSend line.
 // =====================================================================
 void telemetryTask(void *pv) {
-  TickType_t lastWake = xTaskGetTickCount();
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(START_DELAY_MS));   // common first release (t = 0)
   for (;;) {
     burnCPU(TELEMETRY_COMPUTE_MS);              // format status message
     Msg m = { nextMsgId++, false, CMD_STATUS, esp_timer_get_time(), analogRead(LEVEL_PIN) };
@@ -173,7 +181,8 @@ void telemetryTask(void *pv) {
 //  [LOCKED] Periodic task: analytics (CPU load)
 // =====================================================================
 void analyticsTask(void *pv) {
-  TickType_t lastWake = xTaskGetTickCount();
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(START_DELAY_MS));   // common first release (t = 0)
   for (;;) {
     burnCPU(ANALYTICS_COMPUTE_MS);              // e.g. trend / filter calculation
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(ANALYTICS_PERIOD_MS));
@@ -202,6 +211,7 @@ bool pickNext(Msg &out) {
 #endif
   return false;
 }
+
 void linkTask(void *pv) {
   Msg m;
   for (;;) {
@@ -216,6 +226,7 @@ void linkTask(void *pv) {
     }
   }
 }
+
 // =====================================================================
 //  [PART 3 ZONE] Test sender task (Part 3 adds this)
 //  Sends the fixed workload, e.g. Workload A: R1 at 0 ms, R2 at 2 ms, U at 4 ms.
@@ -270,7 +281,8 @@ void setup() {
   msgCount     = xSemaphoreCreateCounting(32, 0);   // 16 + 16 slots
   pumpQueue = xQueueCreate(16, sizeof(Msg));   // [LOCKED]
 
-  // [LOCKED] task creation
+  // [LOCKED] task creation (startTick taken just before, see START_DELAY_MS)
+  startTick = xTaskGetTickCount();
   //          function       name         stack  param  priority        handle
   xTaskCreate(pumpTask,      "PumpCtrl",  4096,  NULL,  PRIO_PUMP,      NULL);
   xTaskCreate(linkTask,      "Link",      4096,  NULL,  PRIO_LINK,      NULL);
