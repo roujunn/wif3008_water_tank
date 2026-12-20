@@ -25,8 +25,13 @@
 // ---- Part 3: message policy and workload (added by Part 3) ----
 #define FIFO          0
 #define URGENT_FIRST  1
-#define POLICY        URGENT_FIRST   // FIFO or URGENT_FIRST
-// #define TEST_MODE   PART2_RUN       // PART2_RUN or PART3_WORKLOAD_A / PART3_WORKLOAD_B
+#define POLICY        FIFO   // FIFO or URGENT_FIRST
+#define PART2_RUN         0
+#define PART3_WORKLOAD_A  1   // lecturer example: R at 0 ms, R at 2 ms, U at 4 ms
+#define PART3_WORKLOAD_B  2   // backlog: R at 0, 1, 2 ms, U at 3 ms
+#define TEST_MODE         PART3_WORKLOAD_B   // PART2_RUN, PART3_WORKLOAD_A or PART3_WORKLOAD_B
+#define TEST_START_MS     1015  // Part 3 test t = 0, in ticks after startTick (5 ms after a sensor release)
+#define URGENT_DEADLINE_MS 20   // same urgent deadline for both policies
 
 // =====================================================================
 //  [LOCKED] Fixed design values (from the task table / timing requirement)
@@ -172,7 +177,7 @@ void telemetryTask(void *pv) {
   for (;;) {
     burnCPU(TELEMETRY_COMPUTE_MS);              // format status message
     Msg m = { nextMsgId++, false, CMD_STATUS, esp_timer_get_time(), analogRead(LEVEL_PIN) };
-    sendToLink(m);                              // [PART 3 ZONE] -> routineQueue
+    if (TEST_MODE == PART2_RUN) sendToLink(m);  // [PART 3 ZONE] -> routineQueue (no STATUS traffic during Part 3 tests)
     vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(TELEMETRY_PERIOD_MS));
   }
 }
@@ -232,7 +237,53 @@ void linkTask(void *pv) {
 //  Runs only when TEST_MODE is a Part 3 workload. Create it in setup() with
 //  priority PRIO_SENSOR.
 // =====================================================================
-// void testSenderTask(void *pv) { ... }
+struct TestStep { uint16_t offsetMs; bool urgent; };
+
+#if TEST_MODE == PART3_WORKLOAD_B
+const TestStep TEST_SCRIPT[] = { {0, false}, {1, false}, {2, false}, {3, true} };
+const char *WORKLOAD_NAME = "B";
+#else
+const TestStep TEST_SCRIPT[] = { {0, false}, {2, false}, {4, true} };
+const char *WORKLOAD_NAME = "A";
+#endif
+const int TEST_LEN = sizeof(TEST_SCRIPT) / sizeof(TEST_SCRIPT[0]);
+
+void testSenderTask(void *pv) {
+  Serial.printf("PART3_TEST workload=%s policy=%s tx=%d ms urgent_deadline=%d ms\n",
+                WORKLOAD_NAME, POLICY == FIFO ? "FIFO" : "URGENT_FIRST",
+                LINK_TX_MS, URGENT_DEADLINE_MS);
+
+  uint32_t ids[8];
+  int64_t  eventUs[8];
+
+  TickType_t lastWake = startTick;
+  vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(TEST_START_MS));   // test t = 0
+  int64_t t0Us = esp_timer_get_time();
+  uint16_t prevOffset = 0;
+
+  for (int i = 0; i < TEST_LEN; i++) {
+    uint16_t gap = TEST_SCRIPT[i].offsetMs - prevOffset;
+    if (gap > 0) vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(gap)); // fixed release times
+    prevOffset = TEST_SCRIPT[i].offsetMs;
+
+    bool urg = TEST_SCRIPT[i].urgent;
+    Msg m = { nextMsgId++, urg, urg ? CMD_PUMP_OFF : CMD_PUMP_ON,
+              esp_timer_get_time(), 0 };   // event time = generation time
+    ids[i] = m.id;
+    eventUs[i] = m.eventTimeUs;
+    sendToLink(m);                         // urgent -> urgentQueue, routine -> routineQueue
+  }
+
+  // Print after the test so Serial output cannot delay the scripted releases
+  vTaskDelay(pdMS_TO_TICKS(100));
+  for (int i = 0; i < TEST_LEN; i++) {
+    Serial.printf("SEND %lu %s event=%lld offset=%.3f ms\n", (unsigned long)ids[i],
+                  TEST_SCRIPT[i].urgent ? "URGENT" : "ROUTINE",
+                  eventUs[i], (eventUs[i] - t0Us) / 1000.0);
+  }
+  Serial.println("TEST_END");
+  vTaskDelete(NULL);
+}
 
 // =====================================================================
 //  [LOCKED] Event-driven task: pump control (receiver)
@@ -288,7 +339,9 @@ void setup() {
   xTaskCreate(sensorTask,    "Sensor",    4096,  NULL,  PRIO_SENSOR,    NULL);
   xTaskCreate(telemetryTask, "Telemetry", 4096,  NULL,  PRIO_TELEMETRY, NULL);
   xTaskCreate(analyticsTask, "Analytics", 4096,  NULL,  PRIO_ANALYTICS, NULL);
-  // [PART 3 ZONE] create testSenderTask here when TEST_MODE is a Part 3 workload
+  // [PART 3 ZONE] scripted Part 3 workload (not created in Part 2 runs)
+  if (TEST_MODE != PART2_RUN)
+    xTaskCreate(testSenderTask, "TestSender", 4096, NULL, PRIO_SENSOR, NULL);
 
   Serial.printf("Started. Tick rate = %d Hz (1 tick = %d ms)\n",
                 configTICK_RATE_HZ, 1000 / configTICK_RATE_HZ);
