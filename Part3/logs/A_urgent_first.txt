@@ -1,0 +1,31 @@
+Run by Chien Ling, 20 Dec 2026, Wokwi ESP32-C3
+Part 3 test, TEST_MODE = PART3_WORKLOAD_A, POLICY = URGENT_FIRST
+LINK_TX_MS = 10, SENSOR_COMPUTE_MS = 1, urgent deadline = 20 ms, slider at bottom
+
+ESP-ROM:esp32c3-api1-20210207
+Build:Feb  7 2021
+rst:0x1 (POWERON),boot:0xc (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fcd6100,len:0x420
+load:0x403ce000,len:0x90c
+load:0x403d0000,len:0x2370
+entry 0x403ce000
+Calibrated: 2577 loop rounds per ms
+C_MEASURE,PumpCtrl,max_ms=0.020,avg_ms=0.019,samples=20
+C_MEASURE,Link,max_ms=0.082,avg_ms=0.049,samples=20
+C_MEASURE,Sensor,max_ms=1.516,avg_ms=1.137,samples=20
+C_MEASURE,Telemetry,max_ms=2.174,avg_ms=2.145,samples=20
+C_MEASURE,Analytics,max_ms=29.995,avg_ms=29.994,samples=20
+PART3_TEST workload=A policy=URGENT_FIRST tx=10 ms urgent_deadline=20 ms
+Started. Tick rate = 1000 Hz (1 tick = 1 ms)
+SEL 12 ROUTINE t=1994869
+MSG 12 ROUTINE cmd=1 event=1994780 done=2004832 resp=10.05 ms
+SEL 14 URGENT t=2005772
+MSG 14 URGENT cmd=0 event=1998776 done=2015832 resp=17.06 ms
+SEL 13 ROUTINE t=2016559
+MSG 13 ROUTINE cmd=1 event=1996776 done=2026832 resp=30.06 ms
+SEND 12 ROUTINE event=1994780 offset=0.006 ms
+SEND 13 ROUTINE event=1996776 offset=2.002 ms
+SEND 14 URGENT event=1998776 offset=4.002 ms
+TEST_END
