@@ -28,7 +28,7 @@
 #define POLICY        FIFO   // FIFO or URGENT_FIRST
 #define PART2_RUN         0
 #define PART3_WORKLOAD_A  1   // lecturer example: R at 0 ms, R at 2 ms, U at 4 ms
-#define PART3_WORKLOAD_B  2   // backlog: R at 0, 1, 2 ms, U at 3 ms
+#define PART3_WORKLOAD_B  2   // backlog: R at 0, 1, 2, 3 ms, U at 5 ms
 #define TEST_MODE         PART3_WORKLOAD_B   // PART2_RUN, PART3_WORKLOAD_A or PART3_WORKLOAD_B
 #define TEST_START_MS     1015  // Part 3 test t = 0, in ticks after startTick (5 ms after a sensor release)
 #define URGENT_DEADLINE_MS 20   // same urgent deadline for both policies
@@ -239,47 +239,58 @@ void linkTask(void *pv) {
 // =====================================================================
 struct TestStep { uint16_t offsetMs; bool urgent; };
 
+#define TEST_REPEATS   10    // spec: workload repeated 10 times
+#define REPEAT_GAP_MS  100   // spec: 100 ms apart
+
 #if TEST_MODE == PART3_WORKLOAD_B
-const TestStep TEST_SCRIPT[] = { {0, false}, {1, false}, {2, false}, {3, true} };
+// spec Workload B: routine at 0, 1, 2, 3 ms, urgent at 5 ms
+const TestStep TEST_SCRIPT[] = { {0, false}, {1, false}, {2, false}, {3, false}, {5, true} };
 const char *WORKLOAD_NAME = "B";
 #else
+// spec Workload A: routine at 0, 2 ms, urgent at 4 ms
 const TestStep TEST_SCRIPT[] = { {0, false}, {2, false}, {4, true} };
 const char *WORKLOAD_NAME = "A";
 #endif
 const int TEST_LEN = sizeof(TEST_SCRIPT) / sizeof(TEST_SCRIPT[0]);
+#define MAX_SENDS (TEST_REPEATS * 5)
 
 void testSenderTask(void *pv) {
-  Serial.printf("PART3_TEST workload=%s policy=%s tx=%d ms urgent_deadline=%d ms\n",
+  Serial.printf("PART3_TEST workload=%s policy=%s tx=%d ms urgent_deadline=%d ms repeats=%d gap=%d ms\n",
                 WORKLOAD_NAME, POLICY == FIFO ? "FIFO" : "URGENT_FIRST",
-                LINK_TX_MS, URGENT_DEADLINE_MS);
+                LINK_TX_MS, URGENT_DEADLINE_MS, TEST_REPEATS, REPEAT_GAP_MS);
 
-  uint32_t ids[8];
-  int64_t  eventUs[8];
+  static uint32_t ids[MAX_SENDS];
+  static int64_t  eventUs[MAX_SENDS];
+  static uint8_t  repOf[MAX_SENDS];
+  static bool     urgOf[MAX_SENDS];
+  int n = 0;
 
   TickType_t lastWake = startTick;
   vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(TEST_START_MS));   // test t = 0
   int64_t t0Us = esp_timer_get_time();
-  uint16_t prevOffset = 0;
+  uint32_t prevMs = 0;
 
-  for (int i = 0; i < TEST_LEN; i++) {
-    uint16_t gap = TEST_SCRIPT[i].offsetMs - prevOffset;
-    if (gap > 0) vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(gap)); // fixed release times
-    prevOffset = TEST_SCRIPT[i].offsetMs;
+  for (int rep = 0; rep < TEST_REPEATS; rep++) {
+    for (int i = 0; i < TEST_LEN; i++) {
+      uint32_t targetMs = rep * REPEAT_GAP_MS + TEST_SCRIPT[i].offsetMs;
+      uint32_t gap = targetMs - prevMs;
+      if (gap > 0) vTaskDelayUntil(&lastWake, pdMS_TO_TICKS(gap));   // fixed release times
+      prevMs = targetMs;
 
-    bool urg = TEST_SCRIPT[i].urgent;
-    Msg m = { nextMsgId++, urg, urg ? CMD_PUMP_OFF : CMD_PUMP_ON,
-              esp_timer_get_time(), 0 };   // event time = generation time
-    ids[i] = m.id;
-    eventUs[i] = m.eventTimeUs;
-    sendToLink(m);                         // urgent -> urgentQueue, routine -> routineQueue
+      bool urg = TEST_SCRIPT[i].urgent;
+      Msg m = { nextMsgId++, urg, urg ? CMD_PUMP_OFF : CMD_PUMP_ON,
+                esp_timer_get_time(), 0 };          // event time = generation time
+      ids[n] = m.id; eventUs[n] = m.eventTimeUs; repOf[n] = rep; urgOf[n] = urg; n++;
+      sendToLink(m);
+    }
   }
 
   // Print after the test so Serial output cannot delay the scripted releases
-  vTaskDelay(pdMS_TO_TICKS(100));
-  for (int i = 0; i < TEST_LEN; i++) {
-    Serial.printf("SEND %lu %s event=%lld offset=%.3f ms\n", (unsigned long)ids[i],
-                  TEST_SCRIPT[i].urgent ? "URGENT" : "ROUTINE",
-                  eventUs[i], (eventUs[i] - t0Us) / 1000.0);
+  vTaskDelay(pdMS_TO_TICKS(REPEAT_GAP_MS));
+  for (int k = 0; k < n; k++) {
+    Serial.printf("SEND %lu %s rep=%d event=%lld offset=%.3f ms\n", (unsigned long)ids[k],
+                  urgOf[k] ? "URGENT" : "ROUTINE", repOf[k], eventUs[k],
+                  (eventUs[k] - t0Us) / 1000.0 - repOf[k] * REPEAT_GAP_MS);
   }
   Serial.println("TEST_END");
   vTaskDelete(NULL);
