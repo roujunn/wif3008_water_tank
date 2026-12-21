@@ -5,7 +5,7 @@ Wokwi: https://wokwi.com/projects/483177406186050561
 ## Files
 - `sketch.ino`: main code with Part 3 changes (built on the final Part 2 sketch)
 - `diagram.json`: Wokwi wiring (ESP32-C3, slide potentiometer on GPIO1, LED on GPIO6)
-- `log1_fifo_check.txt`, `log2_urgent_first_check.txt`: functional checks, one message waiting at a time (Seansean)
+- `logs/log1_fifo_check.txt`, `logs/log2_urgent_first_check.txt`: functional checks, one message waiting at a time (Seansean)
 - `logs/A_fifo.txt`, `logs/A_urgent_first.txt`, `logs/B_fifo.txt`, `logs/B_urgent_first.txt`: raw logs of the Part 3 tests (Chien Ling)
 
 ## What Part 3 changes
