@@ -1,6 +1,6 @@
-Run by Chien Ling, 20 Dec 2026, Wokwi ESP32-C3
+Run on 21 Dec 2026, Wokwi ESP32-C3
 Part 3 test, TEST_MODE = PART3_WORKLOAD_A, POLICY = URGENT_FIRST
-LINK_TX_MS = 10, SENSOR_COMPUTE_MS = 1, urgent deadline = 20 ms, slider at bottom
+LINK_TX_MS = 10, SENSOR_COMPUTE_MS = 1, urgent deadline = 20 ms, slider at bottom, repeats = 10, gap = 100 ms
 
 ESP-ROM:esp32c3-api1-20210207
 Build:Feb  7 2021
@@ -11,21 +11,102 @@ load:0x3fcd6100,len:0x420
 load:0x403ce000,len:0x90c
 load:0x403d0000,len:0x2370
 entry 0x403ce000
-Calibrated: 2577 loop rounds per ms
-C_MEASURE,PumpCtrl,max_ms=0.020,avg_ms=0.019,samples=20
+Calibrated: 2576 loop rounds per ms
+C_MEASURE,PumpCtrl,max_ms=0.019,avg_ms=0.018,samples=20
 C_MEASURE,Link,max_ms=0.082,avg_ms=0.049,samples=20
-C_MEASURE,Sensor,max_ms=1.516,avg_ms=1.137,samples=20
-C_MEASURE,Telemetry,max_ms=2.174,avg_ms=2.145,samples=20
-C_MEASURE,Analytics,max_ms=29.995,avg_ms=29.994,samples=20
-PART3_TEST workload=A policy=URGENT_FIRST tx=10 ms urgent_deadline=20 ms
+C_MEASURE,Sensor,max_ms=1.482,avg_ms=1.145,samples=20
+C_MEASURE,Telemetry,max_ms=2.183,avg_ms=2.154,samples=20
+C_MEASURE,Analytics,max_ms=29.991,avg_ms=29.986,samples=20
+PART3_TEST workload=A policy=URGENT_FIRST tx=10 ms urgent_deadline=20 ms repeats=10 gap=100 ms
 Started. Tick rate = 1000 Hz (1 tick = 1 ms)
-SEL 12 ROUTINE t=1994869
-MSG 12 ROUTINE cmd=1 event=1994780 done=2004832 resp=10.05 ms
-SEL 14 URGENT t=2005772
-MSG 14 URGENT cmd=0 event=1998776 done=2015832 resp=17.06 ms
-SEL 13 ROUTINE t=2016559
-MSG 13 ROUTINE cmd=1 event=1996776 done=2026832 resp=30.06 ms
-SEND 12 ROUTINE event=1994780 offset=0.006 ms
-SEND 13 ROUTINE event=1996776 offset=2.002 ms
-SEND 14 URGENT event=1998776 offset=4.002 ms
+SEL 12 ROUTINE t=1998103
+MSG 12 ROUTINE cmd=1 event=1998015 done=2008069 resp=10.05 ms
+SEL 14 URGENT t=2009014
+MSG 14 URGENT cmd=0 event=2002010 done=2019068 resp=17.06 ms
+SEL 13 ROUTINE t=2019804
+MSG 13 ROUTINE cmd=1 event=2000010 done=2030068 resp=30.06 ms
+SEL 16 ROUTINE t=2098099
+MSG 16 ROUTINE cmd=1 event=2098010 done=2108068 resp=10.06 ms
+SEL 18 URGENT t=2108807
+MSG 18 URGENT cmd=0 event=2102010 done=2119068 resp=17.06 ms
+SEL 17 ROUTINE t=2119804
+MSG 17 ROUTINE cmd=1 event=2100010 done=2130068 resp=30.06 ms
+SEL 20 ROUTINE t=2198099
+MSG 20 ROUTINE cmd=1 event=2198010 done=2208068 resp=10.06 ms
+SEL 22 URGENT t=2208807
+MSG 22 URGENT cmd=0 event=2202010 done=2219068 resp=17.06 ms
+SEL 21 ROUTINE t=2219804
+MSG 21 ROUTINE cmd=1 event=2200010 done=2230068 resp=30.06 ms
+SEL 24 ROUTINE t=2298099
+MSG 24 ROUTINE cmd=1 event=2298010 done=2308068 resp=10.06 ms
+SEL 26 URGENT t=2308807
+MSG 26 URGENT cmd=0 event=2302010 done=2319068 resp=17.06 ms
+SEL 25 ROUTINE t=2319804
+MSG 25 ROUTINE cmd=1 event=2300010 done=2330068 resp=30.06 ms
+SEL 28 ROUTINE t=2398099
+MSG 28 ROUTINE cmd=1 event=2398010 done=2408068 resp=10.06 ms
+SEL 30 URGENT t=2408807
+MSG 30 URGENT cmd=0 event=2402010 done=2419068 resp=17.06 ms
+SEL 29 ROUTINE t=2419804
+MSG 29 ROUTINE cmd=1 event=2400010 done=2430068 resp=30.06 ms
+SEL 32 ROUTINE t=2498099
+MSG 32 ROUTINE cmd=1 event=2498010 done=2508069 resp=10.06 ms
+SEL 34 URGENT t=2508806
+MSG 34 URGENT cmd=0 event=2502010 done=2519068 resp=17.06 ms
+SEL 33 ROUTINE t=2519804
+MSG 33 ROUTINE cmd=1 event=2500010 done=2530068 resp=30.06 ms
+SEL 36 ROUTINE t=2598099
+MSG 36 ROUTINE cmd=1 event=2598010 done=2608068 resp=10.06 ms
+SEL 38 URGENT t=2608807
+MSG 38 URGENT cmd=0 event=2602010 done=2619068 resp=17.06 ms
+SEL 37 ROUTINE t=2619804
+MSG 37 ROUTINE cmd=1 event=2600010 done=2630068 resp=30.06 ms
+SEL 40 ROUTINE t=2698099
+MSG 40 ROUTINE cmd=1 event=2698010 done=2708068 resp=10.06 ms
+SEL 42 URGENT t=2708807
+MSG 42 URGENT cmd=0 event=2702010 done=2719068 resp=17.06 ms
+SEL 41 ROUTINE t=2719804
+MSG 41 ROUTINE cmd=1 event=2700010 done=2730068 resp=30.06 ms
+SEL 44 ROUTINE t=2798099
+MSG 44 ROUTINE cmd=1 event=2798010 done=2808068 resp=10.06 ms
+SEL 46 URGENT t=2808807
+MSG 46 URGENT cmd=0 event=2802010 done=2819068 resp=17.06 ms
+SEL 45 ROUTINE t=2819804
+MSG 45 ROUTINE cmd=1 event=2800010 done=2830068 resp=30.06 ms
+SEL 48 ROUTINE t=2898099
+MSG 48 ROUTINE cmd=1 event=2898010 done=2908068 resp=10.06 ms
+SEL 50 URGENT t=2908807
+MSG 50 URGENT cmd=0 event=2902010 done=2919068 resp=17.06 ms
+SEL 49 ROUTINE t=2919804
+MSG 49 ROUTINE cmd=1 event=2900010 done=2930068 resp=30.06 ms
+SEND 12 ROUTINE rep=0 event=1998015 offset=0.005 ms
+SEND 13 ROUTINE rep=0 event=2000010 offset=2.000 ms
+SEND 14 URGENT rep=0 event=2002010 offset=4.000 ms
+SEND 16 ROUTINE rep=1 event=2098010 offset=0.000 ms
+SEND 17 ROUTINE rep=1 event=2100010 offset=2.000 ms
+SEND 18 URGENT rep=1 event=2102010 offset=4.000 ms
+SEND 20 ROUTINE rep=2 event=2198010 offset=0.000 ms
+SEND 21 ROUTINE rep=2 event=2200010 offset=2.000 ms
+SEND 22 URGENT rep=2 event=2202010 offset=4.000 ms
+SEND 24 ROUTINE rep=3 event=2298010 offset=0.000 ms
+SEND 25 ROUTINE rep=3 event=2300010 offset=2.000 ms
+SEND 26 URGENT rep=3 event=2302010 offset=4.000 ms
+SEND 28 ROUTINE rep=4 event=2398010 offset=0.000 ms
+SEND 29 ROUTINE rep=4 event=2400010 offset=2.000 ms
+SEND 30 URGENT rep=4 event=2402010 offset=4.000 ms
+SEND 32 ROUTINE rep=5 event=2498010 offset=0.000 ms
+SEND 33 ROUTINE rep=5 event=2500010 offset=2.000 ms
+SEND 34 URGENT rep=5 event=2502010 offset=4.000 ms
+SEND 36 ROUTINE rep=6 event=2598010 offset=0.000 ms
+SEND 37 ROUTINE rep=6 event=2600010 offset=2.000 ms
+SEND 38 URGENT rep=6 event=2602010 offset=4.000 ms
+SEND 40 ROUTINE rep=7 event=2698010 offset=0.000 ms
+SEND 41 ROUTINE rep=7 event=2700010 offset=2.000 ms
+SEND 42 URGENT rep=7 event=2702010 offset=4.000 ms
+SEND 44 ROUTINE rep=8 event=2798010 offset=0.000 ms
+SEND 45 ROUTINE rep=8 event=2800010 offset=2.000 ms
+SEND 46 URGENT rep=8 event=2802010 offset=4.000 ms
+SEND 48 ROUTINE rep=9 event=2898010 offset=0.000 ms
+SEND 49 ROUTINE rep=9 event=2900010 offset=2.000 ms
+SEND 50 URGENT rep=9 event=2902010 offset=4.000 ms
 TEST_END
