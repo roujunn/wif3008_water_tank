@@ -26,6 +26,7 @@ Wokwi: https://wokwi.com/projects/483177406186050561
 - End-to-end response time = receiver done time − sender event time
 - Slider kept at the bottom, so the level sensor sends no messages
 - Telemetry STATUS messages switched off during Part 3 tests
+- Repeats = 10 per run, 100 ms apart (10 samples per message)
 
 ## Workload
 `testSenderTask` (priority 3) sends messages at fixed tick times using `vTaskDelayUntil`.
@@ -34,7 +35,7 @@ Routine messages use `CMD_PUMP_ON`, while urgent messages use `CMD_PUMP_OFF`.
 | Workload | Messages (offset from test start) | Purpose |
 |---|---|---|
 | A | Routine at 0 ms, routine at 2 ms, urgent at 4 ms | Lecturer's example: when the first message finishes, both one urgent message and one routine message are waiting |
-| B | Routine at 0, 1 and 2 ms, urgent at 3 ms | Backlog: the urgent message is waiting behind two routine messages |
+| B | Routine at 0, 1, 2 and 3 ms, urgent at 5 ms | Backlog: the urgent message waits behind four routine messages |
 
 ## How to repeat the tests
 1. Open the Wokwi link above.
@@ -42,8 +43,8 @@ Routine messages use `CMD_PUMP_ON`, while urgent messages use `CMD_PUMP_OFF`.
    - line 28: `#define POLICY FIFO` or `#define POLICY URGENT_FIRST`
    - line 32: `#define TEST_MODE PART3_WORKLOAD_A` or `#define TEST_MODE PART3_WORKLOAD_B`
 3. Make sure `SENSOR_COMPUTE_MS = 1`. Keep the slider at the bottom.
-4. Start the simulation and wait until `TEST_END` appears (about 1.2 s).
-5. Check the first test line to confirm the settings, for example: `PART3_TEST workload=A policy=FIFO tx=10 ms urgent_deadline=20 ms`.
+4. Start the simulation and wait until `TEST_END` appears (about 2.1 s).
+5. Check the first test line to confirm the settings, for example: `PART3_TEST workload=A policy=FIFO tx=10 ms urgent_deadline=20 ms repeats=10 gap=100 ms`.
 6. Copy the complete Serial Monitor output into a `.txt` file.
 
 To run Part 2 tests again, change `TEST_MODE` to `PART2_RUN`.
@@ -66,12 +67,12 @@ FIFO selects R2 because it arrived earlier, while urgent-first selects U1 becaus
 | FIFO | R1 → R2 → U1 | 18 ms | 26 ms | No |
 | Urgent-first | R1 → U1 → R2 | 28 ms | 16 ms | Yes |
 
-**Workload B.** After R1 finishes, three messages are waiting: R2, R3 and U1.
+**Workload B.** After R1 finishes, four messages are waiting: R2, R3, R4 and U1.
 
-| Policy | Predicted order | R2 | R3 | U1 | U1 within 20 ms? |
-|---|---|---|---|---|---|
-| FIFO | R1 → R2 → R3 → U1 | 19 ms | 28 ms | 37 ms | No |
-| Urgent-first | R1 → U1 → R2 → R3 | 29 ms | 38 ms | 17 ms | Yes |
+| Policy | Predicted order | R2 | R3 | R4 | U1 | U1 within 20 ms? |
+|---|---|---|---|---|---|---|
+| FIFO | R1 → R2 → R3 → R4 → U1 | 19 ms | 28 ms | 37 ms | 45 ms | No |
+| Urgent-first | R1 → U1 → R2 → R3 → R4 | 29 ms | 38 ms | 47 ms | 15 ms | Yes |
 
 ## Results
 All tests were carried out on 20 Dec 2026 using Wokwi ESP32-C3.
@@ -93,7 +94,7 @@ The `SEND` offsets were within 0.007 ms of the planned script in every run. This
 
 **Urgent deadline misses:** FIFO missed 2 out of 2 deadlines, while urgent-first missed 0 out of 2.
 
-The message IDs start from 12 because the telemetry task still increases `nextMsgId` before the test, even though it does not send any messages. The IDs are still unique and follow the correct arrival order.
+The message IDs start from 12 and skip one number between repeats, because the telemetry task still increases `nextMsgId` every 100 ms even though it sends no messages in test mode. The IDs are still unique and follow the correct arrival order.
 
 ## Prediction vs measured (urgent message)
 
