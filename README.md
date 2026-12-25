@@ -1,11 +1,27 @@
-# wif3008_water_tank
-Link: https://wokwi.com/projects/483037417037524993 
+# WIF3008 Real-Time Systems: Water Tank Control (Group 3)
 
-## Reproducing the Part 2 tests
-- Sketch: `sketch.ino` (Part 2). All test inputs are in its `[TEST SETTING]` block.
-- Normal test: `SENSOR_COMPUTE_MS = 1`. Stress test: `SENSOR_COMPUTE_MS = 17`. Nothing else changes.
-- Each run measures 30 s and then prints a `SETTINGS` line, a timestamped trace (one row per job or message) and a `SUMMARY`.
-- Logs: `logs/part2_normal.txt` and `logs/part2_stress.txt`. Re-check them with `python tools/check_part2_log.py <log>`.
-- Full test plan, settings table and method: [docs/part2_tests.md](docs/part2_tests.md).
+A FreeRTOS water tank controller on a simulated ESP32-C3-DevKitM-1 (Wokwi, Arduino template).
+When the level sensor reads HIGH, the inlet pump must be switched off within 50 ms.
 
-Part 3 (FIFO vs urgent-first) lives in [Part3/](Part3/README.md).
+| Folder | Part | Contents |
+|---|---|---|
+| [`Part1/`](Part1/README.md) | Architecture and task design | Scheduling prediction, architecture and timeline figures |
+| [`Part2/`](Part2/README.md) | Scheduling and timing verification | Main sketch, normal and stress test logs, log checker |
+| [`Part3/`](Part3/README.md) | Real-time communication (FIFO vs urgent-first) | Part 3 sketch, workload A/B logs |
+
+## Wokwi projects
+
+| Part | Link | Sketch |
+|---|---|---|
+| Part 2 | https://wokwi.com/projects/483037417037524993 | `Part2/sketch.ino`, `Part2/diagram.json` |
+| Part 3 | https://wokwi.com/projects/483177406186050561 | `Part3/sketch.ino`, `Part3/diagram.json` |
+
+Both sketches use the same board, wiring, tasks and priorities. Part 3 replaces the single link queue with
+urgent and routine queues, adds the FIFO / urgent-first selection and a scripted test sender.
+
+## How to reproduce
+
+- **Part 2 tests:** see [`Part2/README.md`](Part2/README.md).
+- **Part 3 tests:** see [`Part3/README.md`](Part3/README.md).
+
+Submitted commit: `[fill in hash]`
